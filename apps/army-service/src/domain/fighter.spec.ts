@@ -1,0 +1,10 @@
+import { describe, it, expect } from 'vitest';
+import { createFighter } from './fighter';
+
+describe('Fighter', () => {
+  it('должен создавать бойца с именем и стоимостью', () => {
+    const fighter = createFighter({ name: 'Pilgrim', ducats: 50 });
+    expect(fighter.name).toBe('Pilgrim');
+    expect(fighter.ducats).toBe(50);
+  });
+});
