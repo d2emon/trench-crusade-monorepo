@@ -9,9 +9,14 @@ export interface CreateArmyDTO {
   ducats: number;
 };
 
-export interface RecruitFighterDTO {
+export interface RecruitFighterResultDTO {
   success: boolean;
   army: Army;
+};
+
+export interface ValidateArmyResultDTO {
+  isValid: boolean;
+  errors: string[];
 };
 
 export function createArmy(createArmyDTO: CreateArmyDTO): Army {
@@ -21,7 +26,7 @@ export function createArmy(createArmyDTO: CreateArmyDTO): Army {
   };
 }
 
-export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterDTO {
+export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterResultDTO {
   if (fighter.ducats > army.ducats) {
     return {
       success: false,
@@ -29,9 +34,25 @@ export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterDTO 
     };
   }
 
+  army.ducats -= fighter.ducats;
   army.fighters.push(fighter);
+
   return {
     success: true,
     army,
+  };
+}
+
+export function validateArmy(army: Army): ValidateArmyResultDTO {
+  const errors = [];
+
+  const hasLeader = army.fighters.some((fighter) => (fighter.name === 'War Prophet'))
+  if (!hasLeader) {
+    errors.push('Warband must include a War Prophet');
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors,
   };
 }
