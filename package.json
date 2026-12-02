@@ -4,14 +4,22 @@
   "license": "MIT",
   "scripts": {},
   "private": true,
-  "dependencies": {},
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
   "devDependencies": {
     "@nx/js": "24.1.0",
+    "@nx/node": "24.1.0",
+    "@nx/vitest": "24.1.0",
     "@swc/helpers": "~0.5.18",
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "~5.0.1",
     "nx": "24.1.0",
     "prettier": "~3.6.2",
     "tslib": "^2.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vite": "^8.0.0",
+    "vitest": "~5.0.1"
   },
   "packageManager": "pnpm@12.23.0"
 }
