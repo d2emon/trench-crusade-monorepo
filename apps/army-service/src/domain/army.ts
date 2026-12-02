@@ -27,7 +27,8 @@ export function createArmy(createArmyDTO: CreateArmyDTO): Army {
 }
 
 export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterResultDTO {
-  if (fighter.ducats > army.ducats) {
+  const ducats = fighter.battlekit.reduce((total, item) => (total + item.ducats), fighter.ducats);
+  if (ducats > army.ducats) {
     return {
       success: false,
       army,
@@ -46,7 +47,7 @@ export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterResu
 export function validateArmy(army: Army): ValidateArmyResultDTO {
   const errors = [];
 
-  const hasLeader = army.fighters.some((fighter) => (fighter.name === 'War Prophet'))
+  const hasLeader = army.fighters.some(fighter => fighter.isLeader)
   if (!hasLeader) {
     errors.push('Warband must include a War Prophet');
   }

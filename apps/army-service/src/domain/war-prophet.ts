@@ -1,8 +1,8 @@
-import { Fighter } from './fighter';
+import { createFighter, Fighter } from './fighter';
 import { WAR_PROPHET_PROFILE } from './unit-profiles';
 
 export function createWarProphet(id: string): Fighter {
-  return {
+  return createFighter({
     id,
     name: 'War Prophet',
     ducats: 80,
@@ -15,5 +15,5 @@ export function createWarProphet(id: string): Fighter {
       'Loudspeakers',
       'Laying on Hands',
     ],
-  };
+  });
 }

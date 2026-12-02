@@ -1,3 +1,4 @@
+import { EquipmentItem } from "./equipment-item";
 import { UnitProfile } from "./unit-profiles";
 
 export type FighterCategory = 'Troop' | 'Elite';
@@ -11,11 +12,19 @@ export interface Fighter {
   keywords: string[];
   isLeader: boolean;
   abilities: string[];
+  battlekit: EquipmentItem[];
 }
 
 export interface createFighterDTO {
-  name: string;
+  id: string;
+  name?: string;
   ducats: number;
+  profile?: UnitProfile;
+  category?: FighterCategory;
+  keywords?: string[];
+  isLeader?: boolean;
+  abilities?: string[];
+  battlekit?: EquipmentItem[];
 }
 
 export function createFighter(input: createFighterDTO): Fighter {
@@ -23,19 +32,20 @@ export function createFighter(input: createFighterDTO): Fighter {
     throw new Error('Fighter cost must be positive');
   }
   return {
-    id: '',
-    name: input.name,
+    id: input.id,
+    name: input.name ?? '',
     ducats: input.ducats,
-    profile: {
+    profile: input.profile ?? {
       movement: '',
       ranged: '',
       melee: '',
       armour: 0,
       base: '',
     },
-    category: 'Troop',
-    keywords: [],
-    isLeader: false,
-    abilities: [],
+    category: input.category ?? 'Troop',
+    keywords: input.keywords ?? [],
+    isLeader: input.isLeader ?? false,
+    abilities: input.abilities ?? [],
+    battlekit: input.battlekit ?? [],
   };
 }
