@@ -2,20 +2,15 @@
 import { describe, it, expect } from 'vitest';
 import { createTrenchPilgrim } from './trench-pilgrim';
 import { equipItem } from './battlekit';
-import { EquipmentItem } from './equipment-item';
+import { EquipmentItem, MEDI_KIT_PROFILE, TRENCH_CLUB_PROFILE } from './equipment-item';
 
 describe('Battlekit assignment', () => {
   const trenchClub: EquipmentItem = {
-    name: 'Trench Club',
-    ducats: 3,
-    type: 'Melee',
-    hands: 2,
+    ...TRENCH_CLUB_PROFILE,
   };
 
   const mediKit: EquipmentItem = {
-    name: 'Medi-kit',
-    ducats: 5,
-    type: 'Equipment',
+    ...MEDI_KIT_PROFILE,
   };
 
   it('должен позволять надеть Trench Club на бойца', () => {
