@@ -7,4 +7,9 @@ describe('Fighter', () => {
     expect(fighter.name).toBe('Pilgrim');
     expect(fighter.ducats).toBe(50);
   });
+
+  it('должен отклонять бойца с отрицательной стоимостью', () => {
+    expect(() => createFighter({ name: 'Pilgrim', ducats: -10 }))
+      .toThrow('Fighter cost must be positive');
+  });
 });
