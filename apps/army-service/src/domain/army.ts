@@ -1,8 +1,7 @@
-import { Fighter } from './fighter';
+import { calculateFighterCost, Fighter } from './fighter';
 
 export interface Army {
   ducats: number;
-  ducatsLeft: number;
   fighters: Fighter[];
 }
 
@@ -14,6 +13,7 @@ export interface CreateArmyDTO {
 export interface RecruitFighterResultDTO {
   success: boolean;
   army: Army;
+  totalCost: number;
 };
 
 export interface ValidateArmyResultDTO {
@@ -21,22 +21,27 @@ export interface ValidateArmyResultDTO {
   errors: string[];
 };
 
+export function calculateArmyCost(army: Army) {
+  return army.fighters.reduce((cost, f) => (cost + calculateFighterCost(f)), 0);
+}
+
 export function createArmy(createArmyDTO: CreateArmyDTO): Army {
   const fighters = createArmyDTO.fighters ?? [];
-  const ducats = fighters.reduce((result, fighter) => (result + fighter.ducats), createArmyDTO.ducats);
   return {
-    ducats,
-    ducatsLeft: createArmyDTO.ducats,
-    fighters: createArmyDTO.fighters ?? [],
+    ducats: createArmyDTO.ducats,
+    fighters,
   };
 }
 
 export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterResultDTO {
-  const ducats = fighter.battlekit.reduce((total, item) => (total + item.ducats), fighter.ducats);
-  if (ducats > army.ducatsLeft) {
+  const prevTotalCost = calculateArmyCost(army);
+  const ducats = calculateCost(fighter);
+  const totalCost = prevTotalCost + ducats;
+  if (totalCost > army.ducats) {
     return {
       success: false,
       army,
+      totalCost: prevTotalCost,
     };
   }
 
@@ -48,9 +53,10 @@ export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterResu
   return {
     success: true,
     army: createArmy({
-      ducats: army.ducatsLeft - fighter.ducats,
+      ducats: army.ducats,
       fighters,
     }),
+    totalCost,
   };
 }
 

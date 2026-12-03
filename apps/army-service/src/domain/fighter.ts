@@ -16,7 +16,7 @@ export interface Fighter {
 }
 
 export interface createFighterDTO {
-  id: string;
+  id?: string;
   name?: string;
   ducats: number;
   profile?: UnitProfile;
@@ -32,7 +32,7 @@ export function createFighter(input: createFighterDTO): Fighter {
     throw new Error('Fighter cost must be positive');
   }
   return {
-    id: input.id,
+    id: input.id ?? '',
     name: input.name ?? '',
     ducats: input.ducats,
     profile: input.profile ?? {
@@ -48,4 +48,8 @@ export function createFighter(input: createFighterDTO): Fighter {
     abilities: input.abilities ?? [],
     battlekit: input.battlekit ?? [],
   };
+}
+
+export function calculateFighterCost(fighter: Fighter) {
+  return fighter.battlekit.reduce((total, item) => (total + item.ducats), fighter.ducats);
 }
