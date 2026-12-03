@@ -2,11 +2,13 @@ import { Fighter } from './fighter';
 
 export interface Army {
   ducats: number;
+  ducatsLeft: number;
   fighters: Fighter[];
 }
 
 export interface CreateArmyDTO {
   ducats: number;
+  fighters?: Fighter[];
 };
 
 export interface RecruitFighterResultDTO {
@@ -20,27 +22,35 @@ export interface ValidateArmyResultDTO {
 };
 
 export function createArmy(createArmyDTO: CreateArmyDTO): Army {
+  const fighters = createArmyDTO.fighters ?? [];
+  const ducats = fighters.reduce((result, fighter) => (result + fighter.ducats), createArmyDTO.ducats);
   return {
-    ducats: createArmyDTO.ducats,
-    fighters: [],
+    ducats,
+    ducatsLeft: createArmyDTO.ducats,
+    fighters: createArmyDTO.fighters ?? [],
   };
 }
 
 export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterResultDTO {
   const ducats = fighter.battlekit.reduce((total, item) => (total + item.ducats), fighter.ducats);
-  if (ducats > army.ducats) {
+  if (ducats > army.ducatsLeft) {
     return {
       success: false,
       army,
     };
   }
 
-  army.ducats -= fighter.ducats;
-  army.fighters.push(fighter);
+  const fighters = [
+    ...army.fighters,
+    fighter,
+  ];
 
   return {
     success: true,
-    army,
+    army: createArmy({
+      ducats: army.ducatsLeft - fighter.ducats,
+      fighters,
+    }),
   };
 }
 
