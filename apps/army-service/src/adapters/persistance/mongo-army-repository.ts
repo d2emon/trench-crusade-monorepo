@@ -1,5 +1,5 @@
 import { Db, ObjectId } from 'mongodb';
-import { Army } from '../../domain/army';
+import { Army, createArmy } from '../../domain/army';
 import { Fighter } from '../../domain/fighter';
 
 interface ArmyDocument {
@@ -17,7 +17,7 @@ export class MongoArmyRepository {
 
   async save(army: Army): Promise<Army & { id: string }> {
     const doc: ArmyDocument = {
-      ducats: army.ducats,
+      ducats: army.ducatsLeft,
       fighters: army.fighters,
     };
     const result = await this.collection.insertOne(doc);
@@ -30,9 +30,9 @@ export class MongoArmyRepository {
   async findById(id: string): Promise<Army | null> {
     const doc = await this.collection.findOne({ _id: new ObjectId(id) });
     if (!doc) return null;
-    return {
+    return createArmy({
       ducats: doc.ducats,
       fighters: doc.fighters,
-    };
+    });
   }
 };
