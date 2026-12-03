@@ -15,7 +15,8 @@ describe('MongoArmyRepository (integration)', () => {
   beforeAll(async () => {
     // Запускаем реальный MongoDB в Docker
     container = await new MongoDBContainer('mongo:7').start();
-    client = new MongoClient(container.getConnectionString());
+    const uri = `${container.getConnectionString()}?directConnection=true`;
+    client = new MongoClient(uri);
     await client.connect();
     // Случайная БД для изоляции от других тестов
     db = client.db(randomUUID());
