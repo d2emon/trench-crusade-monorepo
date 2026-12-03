@@ -6,3 +6,6 @@ allowBuilds:
   nx: true
   "@parcel/watcher": false
   unrs-resolver: false
+  cpu-features: set this to true or false
+  protobufjs: set this to true or false
+  ssh2: set this to true or false

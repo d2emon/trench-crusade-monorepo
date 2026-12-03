@@ -41,3 +41,6 @@ jobs:
 
       - name: Run tests
         run: pnpm exec nx affected --target=test --base=origin/main
+
+      - name: Integration tests
+        run: pnpm exec nx test-integration army-service
