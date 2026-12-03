@@ -52,7 +52,6 @@ describe('Army routes (integration)', () => {
     // Сначала создаём армию напрямую через репозиторий (или через POST /armies, если есть)
     const army = {
       ducats: 700,
-      ducatsLeft: 700,
       fighters: [],
     };
     const saved = await repository.save(army);
@@ -73,7 +72,7 @@ describe('Army routes (integration)', () => {
 
   it('должен возвращать 400, если бюджета недостаточно', async () => {
     // Армия с бюджетом 20, боец стоит 30
-    const saved = await repository.save({ ducats: 700, ducatsLeft: 20, fighters: [] });
+    const saved = await repository.save({ ducats: 20, fighters: [] });
 
     const response = await app.inject({
       method: 'POST',
@@ -99,7 +98,6 @@ describe('Army routes (integration)', () => {
   it('должен возвращать армию с общей стоимостью и списком бойцов', async () => {
     const saved = await repository.save({
       ducats: 700,
-      ducatsLeft: 700,
       fighters: [
         {
           id: 'P1',
