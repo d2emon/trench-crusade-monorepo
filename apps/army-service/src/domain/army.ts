@@ -35,7 +35,7 @@ export function createArmy(createArmyDTO: CreateArmyDTO): Army {
 
 export function recruitFighter(army: Army, fighter: Fighter): RecruitFighterResultDTO {
   const prevTotalCost = calculateArmyCost(army);
-  const ducats = calculateCost(fighter);
+  const ducats = calculateFighterCost(fighter);
   const totalCost = prevTotalCost + ducats;
   if (totalCost > army.ducats) {
     return {
