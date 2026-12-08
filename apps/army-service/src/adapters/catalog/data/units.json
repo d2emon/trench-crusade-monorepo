@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Trench Pilgrim",
+    "ducats": 30,
+    "profile": {
+      "movement": "6\"/Infantry",
+      "ranged": "+0 DICE",
+      "melee": "+0 DICE",
+      "armour": 0,
+      "base": "25mm"
+    },
+    "category": "Troop",
+    "keywords": ["PILGRIM"],
+    "isLeader": false,
+    "abilities": []
+  },
+  {
+    "name": "War Prophet",
+    "ducats": 80,
+    "profile": {
+      "movement": "6\"/Infantry",
+      "ranged": "+2 DICE",
+      "melee": "+2 DICE",
+      "armour": 0,
+      "base": "32mm"
+    },
+    "category": "Elite",
+    "keywords": ["PILGRIM", "WAR PROPHET"],
+    "isLeader": true,
+    "abilities": ["Memento Mori", "Loudspeakers", "Laying on Hands"]
+  }
+]

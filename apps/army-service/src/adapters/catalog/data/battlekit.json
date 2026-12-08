@@ -1,0 +1,4 @@
+[
+  { "name": "Trench Club", "ducats": 3, "type": "Melee", "hands": 2 },
+  { "name": "Medi-kit", "ducats": 5, "type": "Equipment" }
+]
