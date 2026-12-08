@@ -2,9 +2,9 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { MongoDBContainer, StartedMongoDBContainer } from '@testcontainers/mongodb';
 import { MongoClient, Db } from 'mongodb';
 import { randomUUID } from 'node:crypto';
-import { createArmy, recruitFighter } from '../domain/army';
 import { MongoArmyRepository } from '../adapters/persistance/mongo-army-repository';
-import { createTrenchPilgrim } from '../domain/trench-pilgrim';
+import { createArmy, recruitFighter } from '../domain/army';
+import { createUnitFromCatalog } from '../domain/fighter';
 
 describe('MongoArmyRepository (integration)', () => {
   let container: StartedMongoDBContainer;
@@ -31,7 +31,7 @@ describe('MongoArmyRepository (integration)', () => {
   it('должен сохранять армию и загружать её по ID с теми же данными', async () => {
     // 1. Создаём армию через use-case (как в вашем домене)
     let army = createArmy({ ducats: 700 });
-    const recruitResult = recruitFighter(army, createTrenchPilgrim('Trench Pilgrim'));
+    const recruitResult = recruitFighter(army, createUnitFromCatalog('Trench Pilgrim', 'Trench Pilgrim'));
     army = recruitResult.army;
 
     // 2. Сохраняем в MongoDB

@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { createTrenchPilgrim } from './trench-pilgrim';
+import { createUnitFromCatalog } from './fighter';
 
 describe('Окопный Паломник (Trench Pilgrim)', () => {
   it('должен иметь базовую стоимость в 30 дукатов', () => {
-    const pilgrim = createTrenchPilgrim('ID');
+    const pilgrim = createUnitFromCatalog('Trench Pilgrim', 'ID');
     expect(pilgrim.ducats).toBe(30);
   });
 
   it('должен иметь корректные характеристики', () => {
-    const pilgrim = createTrenchPilgrim('ID');
+    const pilgrim = createUnitFromCatalog('Trench Pilgrim', 'ID');
     expect(pilgrim.profile).toEqual({
       movement: '6"/Infantry',
       ranged: '+0 DICE',
@@ -19,7 +19,7 @@ describe('Окопный Паломник (Trench Pilgrim)', () => {
   });
 
   it('должен иметь категорию Troop и ключевое слово Pilgrim', () => {
-    const pilgrim = createTrenchPilgrim('ID');
+    const pilgrim = createUnitFromCatalog('Trench Pilgrim', 'ID');
     expect(pilgrim.category).toBe('Troop');
     expect(pilgrim.keywords).toContain('PILGRIM');
   });
