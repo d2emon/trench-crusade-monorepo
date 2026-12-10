@@ -1,49 +1,44 @@
 // apps/army-service/src/domain/battlekit.spec.mts
 import { describe, it, expect } from 'vitest';
 import { equipItem } from './battlekit';
-import { EquipmentItem, MEDI_KIT_PROFILE, TRENCH_CLUB_PROFILE } from './equipment-item';
 import { createUnitFromCatalog } from './fighter';
 
 describe('Battlekit assignment', () => {
-  const trenchClub: EquipmentItem = {
-    ...TRENCH_CLUB_PROFILE,
-  };
-
-  const mediKit: EquipmentItem = {
-    ...MEDI_KIT_PROFILE,
-  };
+  it('не должен позволять надеть на бойца предмет не из каталога', () => {
+    const fighter = createUnitFromCatalog('Trench Pilgrim', 'p1');
+    expect(() => equipItem(fighter, 'Not In Catalog'))
+      .toThrow('Item "Not In Catalog" not found');
+  });
 
   it('должен позволять надеть Trench Club на бойца', () => {
     const fighter = createUnitFromCatalog('Trench Pilgrim', 'p1');
-    const updated = equipItem(fighter, trenchClub);
+    const updated = equipItem(fighter, 'Trench Club');
 
-    expect(updated.battlekit).toContainEqual(trenchClub);
+    expect(updated.battlekit).toContainEqual({
+      name: 'Trench Club',
+      ducats: 3,
+      type: 'Melee',
+      hands: 2,
+    });
     expect(updated.ducats).toBe(30 + 3); // базовая стоимость + снаряжение
   });
 
   it('должен отклонять повторную установку одного и того же Medi-kit', () => {
     const fighter = createUnitFromCatalog('Trench Pilgrim', 'p1');
-    const withMediKit = equipItem(fighter, mediKit);
+    const withMediKit = equipItem(fighter, 'Medi-kit');
 
-    expect(() => equipItem(withMediKit, mediKit))
+    expect(() => equipItem(withMediKit, 'Medi-kit'))
       .toThrow('Fighter already has Medi-kit');
   });
 
   it('должен отклонять установку второго Melee-оружия, если у бойца уже есть двуручное', () => {
     // Предположим, у нас есть правило: у бойца может быть только одно Melee-оружие (упрощение)
     const fighter = createUnitFromCatalog('Trench Pilgrim', 'p1');
-    const withClub = equipItem(fighter, trenchClub);
-
-    const anotherClub: EquipmentItem = {
-      name: 'Another Trench Club',
-      ducats: 3,
-      type: 'Melee',
-      hands: 2,
-    };
+    const withClub = equipItem(fighter, 'Trench Club');
 
     // В реальных правилах можно взять два одноручных, но для теста лимита упростим
     // Если хотите проверить правило "двух рук", логика будет сложнее
-    expect(() => equipItem(withClub, anotherClub))
+    expect(() => equipItem(withClub, 'Another Trench Club'))
       .toThrow('Cannot equip more than one Melee weapon');
   });
 });

@@ -1,7 +1,14 @@
+import { loadBattlekitCatalog } from '../adapters/catalog/catalog-loader';
 import { EquipmentItem } from './equipment-item';
 import { Fighter } from './fighter';
 
-export function equipItem(fighter: Fighter, item: EquipmentItem): Fighter {
+export function equipItem(fighter: Fighter, name: string): Fighter {
+  const catalog = loadBattlekitCatalog();
+  const item = catalog.find((e) => e.name === name);
+  if (!item) {
+    throw new Error(`Item "${name}" not found`);
+  }
+
   if (fighter.battlekit.some(i => i.name === item.name)) {
     throw new Error(`Fighter already has ${item.name}`);
   }
@@ -19,9 +26,14 @@ export function equipItem(fighter: Fighter, item: EquipmentItem): Fighter {
   }
 
   const ducats = fighter.ducats + item.ducats;
-  const battlekit = [
+  const battlekit: EquipmentItem[] = [
     ...fighter.battlekit,
-    item,
+    {
+      name: item.name,
+      ducats: item.ducats,
+      type: item.type,
+      hands: item.hands,
+    },
   ];
   return {
     ...fighter,
