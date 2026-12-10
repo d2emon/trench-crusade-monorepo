@@ -2,6 +2,7 @@ import Fastify, { FastifyInstance } from 'fastify';
 import { calculateFighterCost, createFighter } from './domain/fighter';
 import { MongoArmyRepository } from './adapters/persistance/mongo-army-repository';
 import { calculateArmyCost, createArmy, recruitFighter } from './domain/army';
+import { loadBattlekitCatalog, loadUnitCatalog } from './adapters/catalog/catalog-loader';
 
 export interface AppDependencies {
   armyRepository: MongoArmyRepository;
@@ -80,6 +81,16 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
       ...recruitResult.army,
       totalCost: recruitResult.totalCost,
     });
+  });
+
+  app.get('/catalog/units', async (request, reply) => {
+    const catalog = loadUnitCatalog();
+    return reply.status(200).send(catalog);
+  });
+
+  app.get('/catalog/battlekit', async (request, reply) => {
+    const catalog = loadBattlekitCatalog();
+    return reply.status(200).send(catalog);
   });
 
   return app;
