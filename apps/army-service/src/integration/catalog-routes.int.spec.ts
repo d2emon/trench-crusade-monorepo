@@ -1,9 +1,6 @@
 // apps/army-service/src/integration/catalog-routes.int.spec.mts
 import { FastifyInstance } from 'fastify';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-// import { MongoDBContainer, StartedMongoDBContainer } from '@testcontainers/mongodb';
-// import { MongoClient, Db } from 'mongodb';
-// import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { buildApp } from '../app';
 import { MongoArmyRepository } from '../adapters/persistance/mongo-army-repository';
