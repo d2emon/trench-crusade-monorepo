@@ -1,110 +1,127 @@
-# TrenchCrusade
+# Trench Crusade Army Manager
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Сервис для управления варбандами (армиями) в настольной игре **Trench Crusade**.
+на текущем этапе поддерживается фракция **Trench Pilgrims**:
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+- рекрутинг бойцов,
+- назначение снаряжения,
+- валидация состава и бюджета,
+- а также справочники юнитов и снаряжения.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## Стек
 
-## Generate a library
+- [**Nx**](https://nx.dev) — монорепозиторий и оркестрация задач
+- **TypeScript** + **Fastify** — HTTP-слой
+- **Vitest** — unit- и интеграционные тесты
+- **MongoDB** (через `mongodb` driver) — персистентность
+- **Testcontainers** — интеграционные тесты с реальным MongoDB в Docker
+- **Zod** — валидация схем ответов в тестах
+- **pnpm** — пакетный менеджер
 
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
+## Требования
+
+- Node.js **22+** (проект проверен на Node 24)
+- pnpm **9+** (через Corepack: `corepack enable`)
+- Docker (для интеграционных тестов)
+
+## Установка
+
+```bash
+git clone https://github.com/d2emon/trench-crusade-monorepo.git
+cd trench-crusade-monorepo
+pnpm install
 ```
 
-## Run tasks
+Если после клонирования Nx ведёт себя странно (например, «Cannot find module» или «The requested module 'node:util' does not provide an export named 'styleText'»), выполните:
 
-To build the library use:
-
-```sh
-npx nx build pkg1
+```bash
+npx nx reset
 ```
 
-To run any task with Nx use:
+Это очищает кэш и перезапускает демон Nx с актуальным окружением.
 
-```sh
-npx nx <target> <project-name>
+## Запуск
+
+```bash
+# Запуск сервиса (порт 3000)
+npx nx serve army-service
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+Сервис ожидает MongoDB по адресу `mongodb://localhost:27017` (можно переопределить через `MONGO_URL` и `MONGO_DB`).
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## API
 
-## Versioning and releasing
+| Метод | Путь | Описание |
+|-------|------|----------|
+| `GET` | `/health` | Проверка живости сервиса |
+| `GET` | `/catalog/units` | Справочник юнитов фракции |
+| `GET` | `/catalog/battlekit` | Справочник снаряжения |
+| `POST` | `/armies/:id/fighters` | Добавить бойца в армию (с проверкой бюджета) |
+| `GET` | `/armies/:id` | Получить армию с общей стоимостью и списком бойцов |
 
-To version and release the library use
+> Эндпоинты создания армии (`POST /armies`) и управления кампанией появятся на следующих этапах.
 
-```
-npx nx release
-```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+## Тесты
 
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Проект использует два набора тестов, которые запускаются раздельно:
 
-## Keep TypeScript project references up to date
+```bash
+# Unit-тесты (быстрые, без Docker)
+npx nx test army-service
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
-
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
-
-```sh
-npx nx sync
-```
-
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
-
-```sh
-npx nx sync:check
+# Интеграционные тесты (требуют Docker и Testcontainers)
+npx nx test-integration army-service
 ```
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+**Важно:** интеграционные тесты поднимают реальный MongoDB в Docker через Testcontainers. Убедитесь, что демон Docker запущен, иначе тесты упадут с ошибкой подключения.
 
-## Set up CI!
+### Фильтрация по проектам Vitest
 
-### Step 1
+В `apps/army-service/vitest.config.mts` определены два проекта: `unit` и `integration`. При необходимости можно запускать их напрямую:
 
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
+```bash
+cd apps/army-service
+npx vitest run --project unit
+npx vitest run --project integration
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+## CI
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+GitHub Actions запускает unit- и интеграционные тесты на каждый push и pull request. Workflow разделён на два шага, чтобы быстрые unit-тесты давали обратную связь независимо от интеграционных.
 
-### Step 2
+## Структура проекта
 
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+```
+apps/
+  army-service/          # основной сервис (домен, HTTP, персистентность)
+    src/
+      domain/            # чистые сущности и правила (Fighter, Army, Battlekit)
+      adapters/          # HTTP-роуты, MongoDB-репозиторий, загрузчики каталогов
+      integration/       # интеграционные тесты (Testcontainers)
+      app.ts             # сборка Fastify-приложения (buildApp)
+      main.ts            # точка входа
+  army-service-e2e/      # e2e-тесты (заглушка)
+packages/                # общие пакеты (пока пусто)
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Дорожная карта
 
-## Install Nx Console
+- [x] **Этап 0** — фундамент: Nx, TDD-цикл, Fastify, CI
+- [x] **Этап 1** — домен Trench Pilgrims: юниты, снаряжение, валидация, MongoDB, API, каталоги
+- [ ] **Этап 2** — кампания: учёт битв, пост-игровые фазы (Trauma, Promotions, Exploration), сценарии
+- [ ] **Этап 3** — пользователи, аутентификация, заметки в Markdown, оркестрация в Kubernetes
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+## Полезные команды Nx
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```bash
+npx nx graph                  # визуализация графа проектов
+```
 
-## Useful links
+```bash
+npx nx show project army-service   # список targets проекта
+```
 
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```bash
+npx nx reset                  # очистка кэша и перезапуск демона
+```
